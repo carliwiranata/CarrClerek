@@ -940,8 +940,9 @@ jobs:
                 try{
                   var a=await supa.auth.getUser();
                   if(!a.data||!a.data.user){if(old)old.remove();return;}
-                  var p=await supa.from('profiles').select('role,is_active,expires_at').eq('id',a.data.user.id).maybeSingle();
-                  var admin=!!(p.data&&String(p.data.role||'').toLowerCase()==='admin'&&p.data.is_active!==false&&(!p.data.expires_at||new Date(p.data.expires_at)>new Date()));
+                  var p=await supa.from('profiles').select('role').eq('id',a.data.user.id).maybeSingle();
+                  if(p.error)throw new Error('Gagal memeriksa role admin: '+p.error.message);
+                  var admin=!!(p.data&&String(p.data.role||'').trim().toLowerCase()==='admin');
                   if(!admin){if(old)old.remove();return;}
                   if(old)return;
                   addProtectedTile(home,'vvip-admin-settings','⚙️','Pengaturan VVIP','Atur dan ganti link tujuan VVIP',openVvipSettings);
@@ -1150,8 +1151,9 @@ jobs:
               if(!shell||!shell.isConnected)return;
               try{
                 var a=await supa.auth.getUser();if(!a.data||!a.data.user)return;
-                var p=await supa.from('profiles').select('role,is_active,expires_at').eq('id',a.data.user.id).maybeSingle();
-                var allowed=!!(p.data&&String(p.data.role||'').toLowerCase()==='admin'&&p.data.is_active!==false&&(!p.data.expires_at||new Date(p.data.expires_at)>new Date()));
+                var p=await supa.from('profiles').select('role').eq('id',a.data.user.id).maybeSingle();
+                if(p.error)throw new Error('Gagal memeriksa role admin: '+p.error.message);
+                var allowed=!!(p.data&&String(p.data.role||'').trim().toLowerCase()==='admin');
                 var old=shell.querySelector('[data-carr-protected="admin-activity"]');
                 if(!allowed){if(old)old.remove();return;}
                 if(old)return;
