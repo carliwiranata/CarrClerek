@@ -1157,19 +1157,27 @@ jobs:
             }
             async function refreshAdminTile(){
               if(!isNative()||typeof supa==='undefined'||!supa.auth)return;
-              var shell=document.getElementById('userModuleHome');
-              if(!shell||!shell.isConnected)return;
+              var page=document.getElementById('adminPage');
+              var userHome=document.getElementById('userModuleHome');
+              // Bersihkan tombol lama dari menu User jika sebelumnya pernah terpasang.
+              if(userHome){var misplaced=userHome.querySelector('[data-carr-protected="admin-activity"]');if(misplaced)misplaced.remove();}
+              if(!page||!page.isConnected)return;
               try{
                 var a=await supa.auth.getUser();if(!a.data||!a.data.user)return;
                 var p=await supa.from('profiles').select('role').eq('id',a.data.user.id).maybeSingle();
                 if(p.error)throw new Error('Gagal memeriksa role admin: '+p.error.message);
                 var allowed=!!(p.data&&String(p.data.role||'').trim().toLowerCase()==='admin');
-                var old=shell.querySelector('[data-carr-protected="admin-activity"]');
+                var old=page.querySelector('[data-carr-admin-activity]');
                 if(!allowed){if(old)old.remove();return;}
                 if(old)return;
-                var b=document.createElement('button');b.type='button';b.className='user-module-tile';b.dataset.carrProtected='admin-activity';
-                b.innerHTML='<div class="user-module-icon">🛡️</div><div class="user-module-name">Riwayat Aktivitas</div><div class="user-module-sub">Pantau login dan penggunaan fitur user</div>';
-                b.addEventListener('click',buildPanel);shell.appendChild(b);
+                var card=document.createElement('section');card.dataset.carrAdminActivity='true';
+                card.className='card';
+                card.style.cssText='margin:14px 0;padding:16px;border:1px solid rgba(180,30,30,.18);border-radius:14px;';
+                card.innerHTML='<div style="font-size:18px;font-weight:900;margin-bottom:6px">🛡️ Riwayat Aktivitas User</div>'+
+                  '<div class="muted" style="margin-bottom:12px">Pantau riwayat login dan penggunaan fitur user secara detail.</div>'+
+                  '<button type="button" class="btn" data-carr-open-admin-activity>LIHAT RIWAYAT AKTIVITAS</button>';
+                page.appendChild(card);
+                card.querySelector('[data-carr-open-admin-activity]').addEventListener('click',buildPanel);
               }catch(e){console.warn('[CarrClerek admin] Pemeriksaan admin gagal:',e);}
             }
             function start(){
