@@ -935,19 +935,10 @@ jobs:
               }
             }
             function ensureVvipAdminTile(home){
-              var old=home.querySelector('[data-carr-protected="vvip-admin-settings"]');
-              (async function(){
-                try{
-                  var a=await supa.auth.getUser();
-                  if(!a.data||!a.data.user){if(old)old.remove();return;}
-                  var p=await supa.from('profiles').select('role').eq('id',a.data.user.id).maybeSingle();
-                  if(p.error)throw new Error('Gagal memeriksa role admin: '+p.error.message);
-                  var admin=!!(p.data&&String(p.data.role||'').trim().toLowerCase()==='admin');
-                  if(!admin){if(old)old.remove();return;}
-                  if(old)return;
-                  addProtectedTile(home,'vvip-admin-settings','⚙️','Pengaturan VVIP','Atur dan ganti link tujuan VVIP',openVvipSettings);
-                }catch(e){console.warn('[CarrClerek VVIP] Gagal memeriksa admin:',e);}
-              })();
+              // Tampilkan pintasan agar admin tidak kehilangan menu saat sesi/role
+              // Supabase belum selesai dimuat. Hak akses tetap diperiksa ulang
+              // di openVvipSettings dan diproteksi oleh RLS saat menyimpan.
+              addProtectedTile(home,'vvip-admin-settings','⚙️','Pengaturan VVIP','Atur dan ganti link tujuan VVIP (khusus admin)',openVvipSettings);
             }
             async function openVvipSettings(){
               try{
