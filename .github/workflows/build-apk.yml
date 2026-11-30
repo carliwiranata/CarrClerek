@@ -934,11 +934,30 @@ jobs:
                 },10000);
               }
             }
-            function ensureVvipAdminTile(home){
-              // Tampilkan pintasan agar admin tidak kehilangan menu saat sesi/role
-              // Supabase belum selesai dimuat. Hak akses tetap diperiksa ulang
-              // di openVvipSettings dan diproteksi oleh RLS saat menyimpan.
-              addProtectedTile(home,'vvip-admin-settings','⚙️','Pengaturan VVIP','Atur dan ganti link tujuan VVIP (khusus admin)',openVvipSettings);
+            async function ensureVvipAdminTile(){
+              // Pengaturan VVIP ditempatkan di halaman Admin, bukan menu User.
+              var page=document.getElementById('adminPage');
+              if(!page || typeof supa==='undefined' || !supa.auth) return;
+              try{
+                var auth=await supa.auth.getUser();
+                if(!auth.data || !auth.data.user) return;
+                var role=await supa.from('profiles').select('role').eq('id',auth.data.user.id).maybeSingle();
+                var existing=page.querySelector('[data-carr-admin-vvip-settings]');
+                if(!role.data || String(role.data.role||'').trim().toLowerCase()!=='admin'){
+                  if(existing) existing.remove();
+                  return;
+                }
+                if(existing) return;
+                var card=document.createElement('section');
+                card.className='card';
+                card.dataset.carrAdminVvipSettings='true';
+                card.style.cssText='margin:14px 0;padding:16px;border:1px solid rgba(180,30,30,.18);border-radius:14px;';
+                card.innerHTML='<div style="font-size:18px;font-weight:900;margin-bottom:6px">⚙️ Pengaturan VVIP</div>'+
+                  '<div class="muted" style="margin-bottom:12px">Atur dan ganti link tujuan VVIP. Khusus admin.</div>'+
+                  '<button type="button" class="btn" data-carr-open-vvip-settings>ATUR LINK VVIP</button>';
+                page.appendChild(card);
+                card.querySelector('[data-carr-open-vvip-settings]').addEventListener('click',openVvipSettings);
+              }catch(e){console.warn('Pengaturan VVIP admin tidak dapat dimuat:',e);}
             }
             async function openVvipSettings(){
               try{
@@ -1005,7 +1024,7 @@ jobs:
                   await verifyAndRunFeature('VVIP',null,function(){return p.openVVIP({url:url});});
                 }catch(e){alert(e&&e.message?e.message:'VVIP gagal dibuka.');}
               });
-              ensureVvipAdminTile(home);
+              ensureVvipAdminTile();
               addProtectedTile(home,'jawaban-ft','🔎','Jawaban FT','Cari jawaban Functional Test',async function(){
                 var p=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.StrukTraker;
                 if(!p||typeof p.openFTAnswer!=='function'){alert('Jawaban FT belum tersedia. Perbarui aplikasi CarrClerek.');return;}
