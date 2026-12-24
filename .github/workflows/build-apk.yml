@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - feature/device-approval
 
 jobs:
   build:
@@ -326,7 +327,7 @@ jobs:
           set -e
           SRC="android/app/src/main/java/com/carrclerek/app"
           mkdir -p "$SRC"
-          cp scripts/DeviceIdentityPlugin.java.template "$SRC/DeviceIdentityPlugin.java"
+          cp .github/device/DeviceIdentityPlugin.java.template "$SRC/DeviceIdentityPlugin.java"
           python3 - <<'PY'
           from pathlib import Path
           p = Path("android/app/src/main/java/com/carrclerek/app/MainActivity.java")
