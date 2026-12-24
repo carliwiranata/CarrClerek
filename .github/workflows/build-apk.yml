@@ -76,7 +76,7 @@ jobs:
               pos = html.lower().rfind("</body>")
               if pos < 0:
                   raise SystemExit("Penutup body index.html tidak ditemukan.")
-              html = html[:pos] + tag + "\\n" + html[pos:]
+              html = html[:pos] + tag + "\n" + html[pos:]
               p.write_text(html, encoding="utf-8")
           PY
 
@@ -332,7 +332,7 @@ jobs:
           p = Path("android/app/src/main/java/com/carrclerek/app/MainActivity.java")
           s = p.read_text(encoding="utf-8")
           line = "registerPlugin(StrukTrakerPlugin.class);"
-          add = line + "\\n        registerPlugin(DeviceIdentityPlugin.class);"
+          add = line + "\n        registerPlugin(DeviceIdentityPlugin.class);"
           if "registerPlugin(DeviceIdentityPlugin.class);" not in s:
               if line not in s:
                   raise SystemExit("Registrasi StrukTrakerPlugin tidak ditemukan di MainActivity.")
@@ -1232,7 +1232,7 @@ jobs:
           tag = '<script src="carrclerek-admin-activity.js"></script>'
           if tag not in html:
               pos = html.lower().rfind("</body>")
-              html = html[:pos] + tag + "\\n" + html[pos:] if pos >= 0 else html + tag
+              html = html[:pos] + tag + "\n" + html[pos:] if pos >= 0 else html + tag
               p.write_text(html, encoding="utf-8")
           PY
           echo "Admin activity dashboard script installed."
