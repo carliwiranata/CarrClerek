@@ -42,12 +42,13 @@ Deno.serve(async (req) => {
     if (!profile || profile.is_active === false) {
       return json({ ok: false, error: 'Akun tidak aktif.' }, 403)
     }
-    if (profile.expires_at && new Date(profile.expires_at).getTime() <= Date.now()) {
-      return json({ ok: false, error: 'Masa aktif akun sudah habis.' }, 403)
-    }
-
     const body = await req.json()
     const action = String(body.action || '').trim().toLowerCase()
+    // Expired users may still verify an approved device so the existing renewal
+    // screen remains reachable. Admin management still requires an active subscription.
+    if (action !== 'check' && profile.expires_at && new Date(profile.expires_at).getTime() <= Date.now()) {
+      return json({ ok: false, error: 'Masa aktif akun admin sudah habis.' }, 403)
+    }
     const isAdmin = String(profile.role || '').trim().toLowerCase() === 'admin'
 
     if (action === 'check') {
