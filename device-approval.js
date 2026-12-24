@@ -38,6 +38,10 @@
     if (typeof authMsg === 'function') authMsg(msg);
   }
 
+  // GPS no longer gates user access. Keep saved store/location data for admin maps,
+  // but disable the old periodic GPS enforcement after device approval is enabled.
+  window.startUserLocationWatch = function () {};
+
   // This is the final login handler used by the current app version.
   window.loginUser = async function () {
     const email = document.getElementById('authEmail').value.trim();
@@ -83,14 +87,7 @@
       else { await supa.auth.signOut(); authMsg('Masa aktif akun sudah habis.'); }
       return;
     }
-    try { await validateUserLocation(r.data); }
-    catch (e) {
-      await supa.auth.signOut();
-      document.getElementById('appShell').style.display = 'none';
-      showLoginPage();
-      authMsg(e.message || 'Lokasi tidak memenuhi syarat penggunaan.');
-      return;
-    }
+    // Location is no longer a login condition; store location fields remain untouched.
     await recordUserLogin(user.id);
     const refreshed = await supa.from('profiles')
       .select('id,username,full_name,role,is_active,expires_at,created_at,last_login_at,store_id,location_name,location_latitude,location_longitude')
