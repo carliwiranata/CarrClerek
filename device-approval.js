@@ -41,6 +41,38 @@
   // GPS no longer gates user access. Keep saved store/location data for admin maps,
   // but disable the old periodic GPS enforcement after device approval is enabled.
   window.startUserLocationWatch = function () {};
+  // Keep subscription/account checks, but no longer compare device GPS with the store.
+  window.startUserStatusWatch = function (userId) {
+    stopUserStatusWatch();
+    if (!userId) return;
+    const check = async () => {
+      const { data, error } = await supa.from('profiles')
+        .select('is_active,expires_at,full_name,username,store_id')
+        .eq('id', userId).maybeSingle();
+      if (error || !data) return;
+      if (data.is_active === false) {
+        stopUserCountdown(); stopUserStatusWatch();
+        await supa.auth.signOut();
+        document.getElementById('appShell').style.display = 'none';
+        showLoginPage(); authMsg('Akun dinonaktifkan oleh admin.');
+        return;
+      }
+      if (data.expires_at && new Date(data.expires_at).getTime() <= Date.now()) {
+        stopUserCountdown(); stopUserStatusWatch();
+        await supa.auth.signOut();
+        document.getElementById('appShell').style.display = 'none';
+        showLoginPage(); authMsg('Masa aktif akun sudah habis. Hubungi admin.');
+        return;
+      }
+      if (data.expires_at) {
+        const ms = new Date(data.expires_at).getTime();
+        if (Number.isFinite(ms) && ms !== userCountdownExpiry) startUserCountdown(data.expires_at);
+      }
+      if (typeof maybeShow20HourWarning === 'function') maybeShow20HourWarning(data, { id: userId });
+    };
+    check();
+    userStatusTimer = setInterval(check, 10000);
+  };
 
   // This is the final login handler used by the current app version.
   window.loginUser = async function () {
