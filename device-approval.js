@@ -11,7 +11,12 @@
     } catch (e) { console.warn('Native device identity unavailable', e); }
     let id = localStorage.getItem('carrclerek_installation_id');
     if (!id) {
-      id = crypto.randomUUID();
+      id = window.crypto && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, ch => {
+            const n = Math.random() * 16 | 0;
+            return (ch === 'x' ? n : (n & 3 | 8)).toString(16);
+          });
       localStorage.setItem('carrclerek_installation_id', id);
     }
     return { deviceId: id, deviceName: 'Android / WebView' };
