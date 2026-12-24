@@ -326,7 +326,7 @@ jobs:
           set -e
           SRC="android/app/src/main/java/com/carrclerek/app"
           mkdir -p "$SRC"
-          cp android/DeviceIdentityPlugin.java.template "$SRC/DeviceIdentityPlugin.java"
+          cp scripts/DeviceIdentityPlugin.java.template "$SRC/DeviceIdentityPlugin.java"
           python3 - <<'PY'
           from pathlib import Path
           p = Path("android/app/src/main/java/com/carrclerek/app/MainActivity.java")
