@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - feature/device-approval
 
 jobs:
   build:
@@ -65,6 +66,21 @@ jobs:
           test -f www/index.html
 
       # ==========================================================
+      - name: Include Device Approval Client
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("www/index.html")
+          html = p.read_text(encoding="utf-8")
+          tag = '<script src="device-approval.js"></script>'
+          if tag not in html:
+              pos = html.lower().rfind("</body>")
+              if pos < 0:
+                  raise SystemExit("Penutup body index.html tidak ditemukan.")
+              html = html[:pos] + tag + "\n" + html[pos:]
+              p.write_text(html, encoding="utf-8")
+          PY
+
       # SELF-HOSTED OTA LIVE UPDATE (SUPABASE STORAGE)
       # ==========================================================
       - name: Prepare Live Update Client
@@ -306,6 +322,26 @@ jobs:
           grep -n "FLAG_SECURE" "$MAIN"
 
       # ==========================================================
+      - name: Install Native Device Identity
+        run: |
+          set -e
+          SRC="android/app/src/main/java/com/carrclerek/app"
+          mkdir -p "$SRC"
+          cp .github/device/DeviceIdentityPlugin.java.template "$SRC/DeviceIdentityPlugin.java"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/java/com/carrclerek/app/MainActivity.java")
+          s = p.read_text(encoding="utf-8")
+          line = "registerPlugin(StrukTrakerPlugin.class);"
+          add = line + "\n        registerPlugin(DeviceIdentityPlugin.class);"
+          if "registerPlugin(DeviceIdentityPlugin.class);" not in s:
+              if line not in s:
+                  raise SystemExit("Registrasi StrukTrakerPlugin tidak ditemukan di MainActivity.")
+              s = s.replace(line, add, 1)
+              p.write_text(s, encoding="utf-8")
+          PY
+          grep -n "DeviceIdentityPlugin" android/app/src/main/java/com/carrclerek/app/MainActivity.java
+
       # STRUKTRAKER - PRIVATE IN-APP WEBVIEW
       # ==========================================================
       - name: Install StrukTraker WebView
@@ -1197,7 +1233,7 @@ jobs:
           tag = '<script src="carrclerek-admin-activity.js"></script>'
           if tag not in html:
               pos = html.lower().rfind("</body>")
-              html = html[:pos] + tag + "\\n" + html[pos:] if pos >= 0 else html + tag
+              html = html[:pos] + tag + "\n" + html[pos:] if pos >= 0 else html + tag
               p.write_text(html, encoding="utf-8")
           PY
           echo "Admin activity dashboard script installed."
