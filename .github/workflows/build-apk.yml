@@ -1251,7 +1251,7 @@ jobs:
               pos = html.lower().rfind("</body>")
               if pos < 0:
                   raise SystemExit("Penutup body index.html tidak ditemukan.")
-              html = html[:pos] + tag + "\\n" + html[pos:]
+              html = html[:pos] + tag + "\n" + html[pos:]
               p.write_text(html, encoding="utf-8")
           PY
           echo "VVIP 1 dan VVIP 2 manager installed."
