@@ -99,16 +99,22 @@
       if (profile.error) throw profile.error;
       var isAdmin = String(profile.data && profile.data.role || '').toLowerCase() === 'admin';
       var data = await getFeatureData(user.id);
-      wrap.innerHTML = '';
-      FEATURE_KEYS.forEach(function (key, index) {
+      var visible = FEATURE_KEYS.map(function (key, index) {
         var item = data.settings[key];
-        if (!item || !item.is_enabled || (!isAdmin && !data.access[key])) return;
-        if (!item.url || !/^https:\/\//i.test(String(item.url))) return;
+        if (!item || !item.is_enabled || (!isAdmin && !data.access[key])) return null;
+        if (!item.url || !/^https:\/\//i.test(String(item.url))) return null;
+        return {key:key,title:item.title || ('VVIP ' + (index + 1))};
+      }).filter(Boolean);
+      var signature = JSON.stringify({admin:isAdmin,visible:visible});
+      if (wrap.dataset.signature === signature) return;
+      wrap.dataset.signature = signature;
+      wrap.innerHTML = '';
+      visible.forEach(function (item) {
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'carr-vvip-tile';
-        btn.innerHTML = '<div class="carr-vvip-crown">👑</div><strong>' + esc(item.title || ('VVIP ' + (index + 1))) + '</strong><small>Ketuk untuk membuka fitur khusus</small>';
-        btn.addEventListener('click', function () { openFeature(key); });
+        btn.innerHTML = '<div class="carr-vvip-crown">👑</div><strong>' + esc(item.title) + '</strong><small>Ketuk untuk membuka fitur khusus</small>';
+        btn.addEventListener('click', function () { openFeature(item.key); });
         wrap.appendChild(btn);
       });
       if (!wrap.children.length) {
@@ -133,7 +139,7 @@
       throw new Error('Pengaturan ini hanya bisa dibuka oleh admin.');
     }
     var results = await Promise.all([
-      supa.from('profiles').select('id,username,full_name,email').order('username').limit(1000),
+      supa.from('profiles').select('id,username,full_name').order('username').limit(1000),
       supa.from('vvip_feature_settings').select('feature_key,title,url,is_enabled').in('feature_key', FEATURE_KEYS)
     ]);
     if (results[0].error) throw results[0].error;
