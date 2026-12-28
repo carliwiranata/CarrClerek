@@ -20,6 +20,7 @@
     s.textContent = [
       '#userModuleHome > *:not(#carrVvipUserTiles){display:none!important}',
       '#strukTrakerNativeCard,#stockSTShiftNativeCard{display:none!important}',
+      '#adminPage [data-carr-admin-activity]{display:none!important}',
       '#carrVvipUserTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;grid-column:1/-1}',
       '.carr-vvip-tile{min-width:0;border:1px solid #d6b56b;border-radius:18px;background:linear-gradient(145deg,#fff9e9,#fff);padding:18px 12px;text-align:left;color:#251b08;box-shadow:0 8px 22px #0001}',
       '.carr-vvip-tile:disabled{opacity:.55}',
@@ -243,10 +244,26 @@
       alert(e && e.message ? e.message : 'Panel VVIP gagal dibuka.');
     }
   }
+  function cleanLegacyAdminCards(page) {
+    var wrap = page.querySelector('.admin-wrap');
+    if (!wrap) return;
+    Array.prototype.forEach.call(wrap.querySelectorAll(':scope > .admin-card'), function (card) {
+      var keep = !!(
+        card.querySelector('#adminWho') ||
+        card.querySelector('#adminTotal') ||
+        card.querySelector('#newEmail') ||
+        card.querySelector('#adminUsersBody') ||
+        card.hasAttribute('data-device-approval-card') ||
+        card.hasAttribute('data-carr-admin-vvip-settings')
+      );
+      if (!keep) card.style.display = 'none';
+    });
+  }
   async function refreshAdminTile() {
     if (!nativeApp() || typeof supa === 'undefined' || !supa.auth) return;
     var page = document.getElementById('adminPage');
     if (!page) return;
+    cleanLegacyAdminCards(page);
     try {
       var user = await currentUser();
       var p = await supa.from('profiles').select('role').eq('id', user.id).maybeSingle();
