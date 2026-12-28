@@ -35,8 +35,19 @@ grant select on public.vvip_user_access to authenticated;
 grant insert, update on public.vvip_user_access to authenticated;
 
 drop policy if exists "Authenticated users can read VVIP settings" on public.vvip_feature_settings;
-create policy "Authenticated users can read VVIP settings"
-on public.vvip_feature_settings for select to authenticated using (true);
+drop policy if exists "Users read VVIP settings when assigned" on public.vvip_feature_settings;
+create policy "Users read VVIP settings when assigned"
+on public.vvip_feature_settings for select to authenticated
+using (
+  exists (select 1 from public.profiles p
+          where p.id = auth.uid()
+            and lower(coalesce(p.role,'')) = 'admin'
+            and coalesce(p.is_active,true) = true)
+  or exists (select 1 from public.vvip_user_access a
+             where a.user_id = auth.uid()
+               and a.feature_key = vvip_feature_settings.feature_key
+               and a.is_enabled = true)
+);
 
 drop policy if exists "Admins manage VVIP settings" on public.vvip_feature_settings;
 create policy "Admins manage VVIP settings"
