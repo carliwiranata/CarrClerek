@@ -63,8 +63,11 @@
     try {
       var user = await currentUser();
       var data = await getFeatureData(user.id);
+      var profile = await supa.from('profiles').select('role').eq('id', user.id).maybeSingle();
+      if (profile.error) throw profile.error;
+      var isAdmin = String(profile.data && profile.data.role || '').toLowerCase() === 'admin';
       var item = data.settings[key];
-      if (!item || !item.is_enabled || !data.access[key]) {
+      if (!item || !item.is_enabled || (!isAdmin && !data.access[key])) {
         alert('Akses untuk fitur ini belum diberikan oleh admin atau sedang dinonaktifkan.');
         await refreshUserTiles();
         return;
