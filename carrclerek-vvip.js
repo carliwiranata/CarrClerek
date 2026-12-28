@@ -124,7 +124,10 @@
         wrap.appendChild(empty);
       }
     } catch (e) {
-      wrap.innerHTML = '<div style="grid-column:1/-1;padding:14px;color:#8a2d21;background:#fff1ee;border-radius:12px">Pengaturan VVIP belum siap. Admin perlu menjalankan SQL VVIP terbaru di Supabase.</div>';
+      if (wrap.dataset.signature !== 'error') {
+        wrap.dataset.signature = 'error';
+        wrap.innerHTML = '<div style="grid-column:1/-1;padding:14px;color:#8a2d21;background:#fff1ee;border-radius:12px">Pengaturan VVIP belum siap. Admin perlu menjalankan SQL VVIP terbaru di Supabase.</div>';
+      }
       console.warn('[VVIP] refresh failed', e);
     }
   }
