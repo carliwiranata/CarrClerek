@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - feature/device-approval
+      - feature/vvip-two-features
 
 jobs:
   build:
