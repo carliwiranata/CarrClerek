@@ -1023,8 +1023,7 @@ jobs:
                 };
               }catch(e){alert(e&&e.message?e.message:'Pengaturan VVIP tidak dapat dibuka.');}
             }
-            function install(){
-              if(!nativeApp()) return;
+            function install(){ return; // Legacy feature menu disabled: only VVIP 1 and VVIP 2 remain.
               var home=document.getElementById('userModuleHome');
               if(!home) return;
               installRetailMotivation(home);
@@ -1237,6 +1236,24 @@ jobs:
               p.write_text(html, encoding="utf-8")
           PY
           echo "Admin activity dashboard script installed."
+
+      - name: Install VVIP 1 and VVIP 2 Manager
+        run: |
+          set -e
+          test -f carrclerek-vvip.js
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("www/index.html")
+          html = p.read_text(encoding="utf-8")
+          tag = '<script src="carrclerek-vvip.js"></script>'
+          if tag not in html:
+              pos = html.lower().rfind("</body>")
+              if pos < 0:
+                  raise SystemExit("Penutup body index.html tidak ditemukan.")
+              html = html[:pos] + tag + "\\n" + html[pos:]
+              p.write_text(html, encoding="utf-8")
+          PY
+          echo "VVIP 1 dan VVIP 2 manager installed."
 
       - name: Sync Android
         run: |
